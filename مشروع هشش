@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>لعبة العائلة</title>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      margin:0; font-family:'Tajawal',sans-serif;
+      background:linear-gradient(135deg,#5a2fc2,#2f89fc);
+      color:#fff; text-align:center;
+      min-height:100vh; display:flex; flex-direction:column; justify-content:center;
+    }
+    h1 { font-size:2.5em; margin-bottom:0.4em; }
+    p { font-size:1.1em; margin-bottom:1.2em; }
+    button {
+      background:#fff; color:#2f89fc; border:none;
+      padding:14px 26px; border-radius:12px; font-size:1.2em; cursor:pointer;
+      transition:0.3s;
+    }
+    button:hover { background:#f0f0f0; }
+    .screen { display:none; }
+    .active { display:block; }
+    .input-area { margin:20px; }
+    input {
+      padding:10px; border-radius:8px; border:none; margin:6px;
+      font-size:1em;
+    }
+    .card {
+      background:#fff; color:#222; padding:20px; border-radius:14px;
+      max-width:400px; margin:20px auto;
+    }
+    .option { padding:12px; margin:6px; border-radius:8px; background:#f3f3f3; cursor:pointer; }
+    .option:hover { background:#e1e9ff; }
+    .score { margin-top:20px; font-weight:bold; }
+  </style>
+</head>
+<body>
+
+  <!-- الصفحة الرئيسية -->
+  <div id="home" class="screen active">
+    <h1>🎉 لعبة العائلة</h1>
+    <p>تحدى عائلتك بأسئلة ممتعة وفئات متنوعة!</p>
+    <button onclick="showScreen('setup')">ابدأ اللعب</button>
+  </div>
+
+  <!-- إدخال أسماء اللاعبين -->
+  <div id="setup" class="screen">
+    <h1>👨‍👩‍👧‍👦 إعداد اللاعبين</h1>
+    <div class="input-area">
+      <input type="text" id="p1" placeholder="اسم اللاعب 1">
+      <input type="text" id="p2" placeholder="اسم اللاعب 2">
+    </div>
+    <button onclick="startGame()">ابدأ الجولة</button>
+  </div>
+
+  <!-- شاشة اللعبة -->
+  <div id="game" class="screen">
+    <div class="card">
+      <h2 id="question">السؤال سيظهر هنا</h2>
+      <div id="options"></div>
+      <div class="score" id="scoreboard"></div>
+    </div>
+    <button onclick="nextQuestion()">السؤال التالي ➡️</button>
+  </div>
+
+<script>
+  const questions = [
+    {q:"ما عاصمة السعودية؟", opts:["الرياض","جدة","مكة"], answer:0},
+    {q:"عدد أركان الإسلام؟", opts:["3","5","7"], answer:1},
+    {q:"كأس العالم 2022 أُقيم في؟", opts:["قطر","روسيا","البرازيل"], answer:0}
+  ];
+  let current=0, players=[], scores=[];
+
+  function showScreen(id){
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  function startGame(){
+    players=[document.getElementById('p1').value||"لاعب 1",
+             document.getElementById('p2').value||"لاعب 2"];
+    scores=[0,0];
+    current=0;
+    showScreen('game');
+    loadQuestion();
+  }
+
+  function loadQuestion(){
+    let q=questions[current];
+    document.getElementById('question').innerText=q.q;
+    let optsHtml="";
+    q.opts.forEach((opt,i)=>{
+      optsHtml+=`<div class="option" onclick="answer(${i})">${opt}</div>`;
+    });
+    document.getElementById('options').innerHTML=optsHtml;
+    updateScoreboard();
+  }
+
+  function answer(choice){
+    let q=questions[current];
+    if(choice===q.answer){ scores[0]+=10; alert("إجابة صحيحة 🎉"); }
+    else { scores[1]+=10; alert("خطأ ❌"); }
+    updateScoreboard();
+  }
+
+  function updateScoreboard(){
+    document.getElementById('scoreboard').innerText=
+      `${players[0]}: ${scores[0]} نقطة | ${players[1]}: ${scores[1]} نقطة`;
+  }
+
+  function nextQuestion(){
+    current=(current+1)%questions.length;
+    loadQuestion();
+  }
+</script>
+
+</body>
+</html>
